@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Secrets (never commit)
+.env
+*.pem
+.aws/
+credentials
+config.ini
+
+# Large data files
+*.csv
+*.csv.gz
+*.parquet
+*.gz
+data/
