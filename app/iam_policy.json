@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3ProjectBucket",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::iug-cloud-project-mariam-2026"
+    },
+    {
+      "Sid": "S3ProjectObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::iug-cloud-project-mariam-2026/*"
+    },
+    {
+      "Sid": "EmrJobs",
+      "Effect": "Allow",
+      "Action": [
+        "elasticmapreduce:RunJobFlow",
+        "elasticmapreduce:AddJobFlowSteps",
+        "elasticmapreduce:AddTags",
+        "elasticmapreduce:DescribeCluster",
+        "elasticmapreduce:ListSteps",
+        "elasticmapreduce:DescribeStep",
+        "elasticmapreduce:ListClusters",
+        "elasticmapreduce:TerminateJobFlows"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PassEmrRoles",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/AmazonEMR-ServiceRole-20261211T132127",
+        "arn:aws:iam::ACCOUNT_ID:role/AmazonEMR-InstanceProfile-20261211T132110"
+      ]
+    }
+  ]
+}

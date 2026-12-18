@@ -2,7 +2,7 @@
 # Spark data-preparation job for the cloud analytics service.
 #
 # What it does
-#   1. Reads a Parquet dataset (local path or s3://...).
+#   1. Reads a dataset in Parquet, CSV or JSON format (local path or s3://...).
 #   2. Computes data measures with Spark: rows, columns, column types, missing values,
 #      distinct values (approximate), min / max / mean / stddev, dataset size on storage.
 #   3. Applies the selected preparation operations:
@@ -30,6 +30,10 @@ def parse_args():
     p = argparse.ArgumentParser(description="Spark data preparation job")
     p.add_argument("--input", required=True, help="input Parquet path (local or s3://)")
     p.add_argument("--output", required=True, help="output folder (local or s3://)")
+    p.add_argument("--format", default="parquet", choices=["parquet", "csv", "json"],
+                   help="format of the input dataset")
+    p.add_argument("--no-header", action="store_true",
+                   help="CSV only: the file has no header row (columns become _c0, _c1, ...)")
     p.add_argument("--drop-duplicates", action="store_true")
     p.add_argument("--handle-missing", choices=["none", "drop", "mean"], default="none")
     p.add_argument("--filter", default=None, help='SQL expression, e.g. "lepton_pt > 0"')
@@ -87,7 +91,13 @@ def main():
     t0 = time.time()
     timings = {}
 
-    df = spark.read.parquet(args.input)
+    if args.format == "parquet":
+        df = spark.read.parquet(args.input)
+    elif args.format == "csv":
+        df = (spark.read.option("header", not args.no_header)
+              .option("inferSchema", True).csv(args.input))
+    else:
+        df = spark.read.json(args.input)
 
     # ---- 1) measures of the raw data
     t = time.time()
