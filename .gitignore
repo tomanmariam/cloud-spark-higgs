@@ -234,3 +234,5 @@ config.ini
 *.parquet
 *.gz
 data/
+secrets.toml
+.streamlit/secrets.toml
